@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>youyouboy_dragon_Official Stamps</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip & FileSaver -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        .stamp-card:hover img { transform: scale(1.1); }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-black rounded-xl flex items-center justify-center text-white">
+                    <i data-lucide="image"></i>
+                </div>
+                <h1 class="text-lg font-bold">youyouboy_dragon_Official</h1>
+            </div>
+            <button onclick="downloadAll()" id="btn-all" class="bg-black text-white px-5 py-2.5 rounded-full text-sm font-bold flex items-center hover:bg-gray-800 transition-all">
+                <i data-lucide="download" class="mr-2 w-4 h-4"></i> 一括ダウンロード
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="py-16 px-4 max-w-7xl mx-auto">
+        <span class="bg-gray-100 text-gray-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Official Gallery</span>
+        <h2 class="text-4xl font-black mt-4 leading-tight">LINEスタンプ<br>無料ダウンロード公式</h2>
+    </section>
+
+    <!-- Gallery -->
+    <main class="max-w-7xl mx-auto px-4 pb-24 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6" id="gallery"></main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t py-12 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-gray-400 text-sm">
+            <p>&copy; 2026 youyouboy_dragon_Official</p>
+            <div class="space-x-6 mt-4 md:mt-0">
+                <button onclick="showModal('terms')" class="hover:text-black transition-colors">利用規約</button>
+                <button onclick="showModal('privacy')" class="hover:text-black transition-colors">プライバシーポリシー</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="modal-container" class="modal px-4" onclick="closeModal()">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto relative shadow-2xl" onclick="event.stopPropagation()">
+            <div id="modal-content" class="prose prose-sm max-w-none"></div>
+            <div class="mt-10 pt-6 border-t border-gray-100 flex justify-end">
+                <button onclick="closeModal()" class="px-8 py-2.5 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STAMPS = [
+            { id: "1", title: "遊ぼう", url: "stamps/1.png" },
+            { id: "2", title: "ガッツポーズ", url: "stamps/2.png" },
+            { id: "3", title: "泣き顔", url: "stamps/3.png" },
+            { id: "4", title: "嬉しい", url: "stamps/4.png" },
+            { id: "5", title: "すみません", url: "stamps/5.png" },
+            { id: "6", title: "は？ふざけんなよ！", url: "stamps/6.png" },
+            { id: "7", title: "僕を置いていくの？", url: "stamps/7.png" },
+            { id: "8", title: "わんわん あまえたい", url: "stamps/8.png" },
+            { id: "9", title: "俺に従え 俺のMy Girl", url: "stamps/9.png" },
+            { id: "10", title: "この僕が負けただと…", url: "stamps/10.png" },
+            { id: "11", title: "それって君の価値観だよね？", url: "stamps/11.png" },
+            { id: "12", title: "むぅ、かまってよ…", url: "stamps/12.png" },
+            { id: "13", title: "よろしくお願いします！", url: "stamps/13.png" },
+            { id: "14", title: "ピース", url: "stamps/14.png" },
+            { id: "15", title: "かっこいいキャラ", url: "stamps/15.png" },
+            { id: "16", title: "ありがとう", url: "stamps/16.png" },
+            { id: "17", title: "優勝", url: "stamps/17.png" }
+        ];
+
+        const gallery = document.getElementById('gallery');
+        STAMPS.forEach(stamp => {
+            const div = document.createElement('div');
+            div.className = 'bg-white rounded-3xl p-4 shadow-sm border border-gray-100 stamp-card transition-all';
+            div.innerHTML = `
+                <div class="aspect-square bg-gray-50 rounded-2xl overflow-hidden mb-4 flex items-center justify-center p-4">
+                    <img src="${stamp.url}" alt="${stamp.title}" class="max-w-full max-h-full transition-transform duration-500">
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold truncate mr-2">${stamp.title}</span>
+                    <button onclick="downloadSingle('${stamp.url}', '${stamp.title}')" class="p-2 bg-black text-white rounded-full hover:bg-gray-800 active:scale-90 transition-all">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            gallery.appendChild(div);
+        });
+
+        lucide.createIcons();
+
+        async function downloadSingle(url, title) {
+            try {
+                const res = await fetch(url);
+                const blob = await res.blob();
+                saveAs(blob, `${title}.png`);
+            } catch (e) {
+                window.open(url, '_blank');
+            }
+        }
+
+        async function downloadAll() {
+            const btn = document.getElementById('btn-all');
+            btn.disabled = true;
+            btn.innerHTML = '準備中...';
+            const zip = new JSZip();
+            const folder = zip.folder("stamps");
+
+            for (const s of STAMPS) {
+                try {
+                    const res = await fetch(s.url);
+                    const blob = await res.blob();
+                    folder.file(`${s.title}.png`, blob);
+                } catch(e) { console.error(e); }
+            }
+
+            const content = await zip.generateAsync({type: "blob"});
+            saveAs(content, "all_stamps.zip");
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="download" class="mr-2 w-4 h-4"></i> 一括ダウンロード';
+            lucide.createIcons();
+        }
+
+        function showModal(type) {
+            const container = document.getElementById('modal-container');
+            const content = document.getElementById('modal-content');
+            if (type === 'terms') {
+                content.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-6">利用規約</h3>
+                    <div class="space-y-4 text-gray-600">
+                        <p><strong>1. 利用規約の適用</strong><br>本規約は、youyouboy_dragon_Official（以下「当方」）が提供する本サイトの利用条件を定めるものです。</p>
+                        <p><strong>2. 利用目的</strong><br>本サイトで提供されるスタンプ画像は、個人利用を目的として提供されています。LINEやSNS等での個人的なコミュニケーションにご活用ください。</p>
+                        <p><strong>3. 禁止事項</strong><br>以下の行為を禁止します：<br>・商業目的での利用（販売、広告への使用等）<br>・無断転載、再配布、二次配布<br>・公序良俗に反する利用、または他者を誹謗中傷する目的での利用</p>
+                        <p><strong>4. 免責事項</strong><br>本サイトの利用により生じた損害やトラブルについて、当方は一切の責任を負いません。</p>
+                    </div>`;
+            } else {
+                content.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-6">プライバシーポリシー</h3>
+                    <div class="space-y-4 text-gray-600">
+                        <p><strong>1. 個人情報の収集</strong><br>本サイトは、ユーザーの氏名、住所、電話番号などの個人情報を直接収集することはありません。</p>
+                        <p><strong>2. 外部サービスの使用</strong><br>本サイトは画像の表示にGitHub Pagesを使用しています。GitHubのプライバシーポリシーについては公式サイトをご確認ください。</p>
+                        <p><strong>3. クッキー（Cookie）について</strong><br>本サイトが動作するプラットフォームにおいて、セキュリティ向上のためにクッキーが使用される場合があります。</p>
+                        <p><strong>4. お問い合わせ</strong><br>本ポリシーに関するお問い合わせは、公式SNS等を通じてご連絡ください。</p>
+                    </div>`;
+            }
+            container.classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('modal-container').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
